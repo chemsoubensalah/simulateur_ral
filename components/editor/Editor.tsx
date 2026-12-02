@@ -240,6 +240,8 @@ export function Editor() {
         setDoc(d);
         setImage(img);
         setSurfaces(list);
+        // The photo opens at the top of the page (samples and "continue" sit lower down).
+        window.scrollTo({ top: 0 });
         setSelectedId(selected);
         // "Back" (button or edge swipe) returns to the upload screen instead of leaving the editor.
         if (!window.history.state?.cvPhoto) window.history.pushState({ ...window.history.state, cvPhoto: true }, "");
@@ -1168,7 +1170,7 @@ export function Editor() {
     );
   } else if (step === "walls" && tool === "smart" && aiReady && !session && !autoBusy && anyPainted) {
     bottomBar = (
-      <button type="button" onClick={() => goStep("colors")} data-testid="next-colors-floating" className={`${pill} bg-brand-600 text-white`}>
+      <button type="button" onClick={() => goStep("colors")} data-testid="next-colors-floating" className={`${pill} bg-brand-600 text-white lg:hidden land:hidden`}>
         {t("steps.nextColors")}
         <span aria-hidden className="rtl:-scale-x-100">
           →
@@ -1178,7 +1180,7 @@ export function Editor() {
   } else if (step === "walls" && tool === "smart" && aiReady && !session && !autoBusy) {
     bottomBar = (
       <div className="flex flex-wrap items-center justify-center gap-2">
-        <button type="button" onClick={paintAllWalls} data-testid="paint-all-walls-floating" className={`${pill} bg-brand-600 text-white`}>
+        <button type="button" onClick={paintAllWalls} data-testid="paint-all-walls-floating" className={`${pill} bg-brand-600 text-white lg:hidden land:hidden`}>
           <SparkleIcon width={18} height={18} /> {t("ai.paintAllWalls")}
         </button>
 
@@ -1419,8 +1421,7 @@ export function Editor() {
               if (window.history.state?.cvPhoto) window.history.back();
               else closePhoto();
             }}
-            lightSwitch={<LightSwitch value={lightMode} onChange={setLightMode} />}
-            compareButton={<Toolbar part="actions" {...toolbarProps} />}
+            onBack={() => goStep("walls")}
           >
             <QuantityPanel surfaces={surfaces} measures={measuresFor} onMeasure={(id, m) => setMeasures((x) => ({ ...x, [id]: m }))} settings={qtySettings} onSettings={setQtySettings} />
             <SendPanel rows={surfaceQuantities(surfaces, measuresFor, qtySettings)} getImage={() => stageRef.current?.exportBlob("image/jpeg", 0.88) ?? Promise.resolve(null)} />

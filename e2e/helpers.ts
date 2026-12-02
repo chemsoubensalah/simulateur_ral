@@ -50,7 +50,8 @@ export async function tapImage(page: Page, x: number, y: number, touch: boolean)
 export async function coverageOf(page: Page, index = 0): Promise<number> {
   const text = await page.getByTestId("surface-list").locator("li").nth(index).innerText();
   const m = /([\d.]+)\s*%/.exec(text);
-  return m ? Number(m[1]) : NaN;
+  // An empty surface shows "not selected yet" instead of 0 %.
+  return m ? Number(m[1]) : 0;
 }
 
 export async function waitForAi(page: Page) {

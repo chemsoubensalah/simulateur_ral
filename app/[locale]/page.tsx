@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { isLocale } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";
-import { getColor } from "@/lib/color/catalog";
+import { getColor, type PaintColor } from "@/lib/color/catalog";
+import { groupColors, type GroupId } from "@/lib/color/groups";
 import { HeroDemo } from "@/components/home/HeroDemo";
 
 const icon = "h-7 w-7 text-brand-600";
@@ -39,6 +40,17 @@ const ICONS: Record<string, ReactNode> = {
 
 /** The fan deck every paint shop has on the counter, made of Alsy best sellers. */
 const FAN = ["RAL 9010", "RAL 1013", "RAL 1015", "RAL 7044", "RAL 6019", "RAL 5024", "RAL 3015", "RAL 1001", "RAL 7016"];
+
+/** Colour collections shown as the paint strips found on a shop's colour rack. */
+const COLLECTIONS: GroupId[] = ["offWhite", "warmBeige", "greige", "calmGrey", "softGreen", "skyBlue", "softPink", "terracotta"];
+
+/** Five colours spread from light to deep, like the chips on one paint strip. */
+function strip(id: GroupId): { colors: PaintColor[]; count: number } {
+  const all = groupColors(id, "all");
+  const n = Math.min(5, all.length);
+  const colors = Array.from({ length: n }, (_, i) => all[Math.round(((i + 0.5) / n) * (all.length - 1))]!);
+  return { colors, count: all.length };
+}
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -83,6 +95,26 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               {h.howLink}
             </a>
           </div>
+          <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-ink/80" data-testid="home-trust">
+            {[h.trust1, h.trust2, h.trust3].map((x) => (
+              <li key={x} className="flex items-center gap-1.5">
+                <svg
+                  viewBox="0 0 20 20"
+                  className="h-5 w-5 text-brand-600"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden
+                >
+                  <circle cx="10" cy="10" r="8" strokeWidth="1.5" opacity=".35" />
+                  <path d="m6.5 10.2 2.3 2.3 4.7-4.9" />
+                </svg>
+                {x}
+              </li>
+            ))}
+          </ul>
         </div>
         <div className="relative lg:col-span-7">
           <HeroDemo />
@@ -112,33 +144,102 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
-      {/* What the customer gets. */}
-      <section aria-labelledby="why-title" className="mx-auto grid max-w-6xl gap-10 px-4 py-16 lg:grid-cols-12 lg:py-24">
-        <h2 id="why-title" className="text-balance text-2xl font-bold sm:text-3xl lg:col-span-4">
-          {h.whyTitle}
-        </h2>
-        <ul className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:col-span-8">
-          {features.map(([key, title, text]) => (
-            <li key={key} className="flex gap-4">
-              <span className="mt-0.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-50">{ICONS[key]}</span>
-              <div>
-                <h3 className="text-lg font-semibold">{title}</h3>
-                <p className="mt-1 text-muted">{text}</p>
-              </div>
-            </li>
-          ))}
+      {/* Colour collections: the paint strips of the shop's colour rack. */}
+      <section aria-labelledby="collections-title" className="mx-auto max-w-6xl py-16 lg:py-24">
+        <div className="px-4">
+          <h2 id="collections-title" className="text-2xl font-bold sm:text-3xl">
+            {h.collectionsTitle}
+          </h2>
+          <p className="mt-2 max-w-[52ch] text-pretty text-lg text-muted">{h.collectionsText}</p>
+        </div>
+        <ul
+          className="mt-8 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-4 [scrollbar-width:none] sm:grid sm:snap-none sm:grid-cols-4 sm:gap-4 sm:overflow-visible sm:pb-0"
+          data-testid="home-collections"
+        >
+          {COLLECTIONS.map((id) => {
+            const { colors, count } = strip(id);
+            return (
+              <li key={id} className="w-[42%] shrink-0 snap-start sm:w-auto">
+                <Link
+                  href={`${startHref}?group=${id}`}
+                  className="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-line transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[0_18px_36px_-18px_rgba(35,31,32,0.45)] focus-visible:-translate-y-1"
+                  data-group={id}
+                >
+                  <span className="flex h-44 flex-col sm:h-52" aria-hidden>
+                    {colors.map((c) => (
+                      <span
+                        key={c.id}
+                        className={`flex flex-1 items-end justify-end px-2.5 pb-1 text-[10px] font-semibold tabular-nums ${c.lab.L > 62 ? "text-ink/70" : "text-white/85"}`}
+                        style={{ background: c.hex }}
+                        dir="ltr"
+                      >
+                        {c.code}
+                      </span>
+                    ))}
+                  </span>
+                  <span className="flex items-center justify-between gap-2 p-3">
+                    <span className="min-w-0">
+                      <span className="block truncate font-semibold text-ink">{m.groups[id]}</span>
+                      <span className="block text-xs text-muted">{m.color.results.replace("{n}", num.format(count))}</span>
+                    </span>
+                    <span
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-canvas text-ink transition-colors group-hover:bg-brand-600 group-hover:text-white"
+                      title={h.collectionsTry}
+                      aria-hidden
+                    >
+                      <svg
+                        viewBox="0 0 20 20"
+                        className="h-4 w-4 rtl:-scale-x-100"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M4 10h11M11 6l4 4-4 4" />
+                      </svg>
+                    </span>
+                  </span>
+                  <span className="sr-only">{h.collectionsTry}</span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </section>
 
+      {/* What the customer gets. */}
+      <section aria-labelledby="why-title" className="border-y border-line bg-white">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 lg:grid-cols-12 lg:py-24">
+          <h2 id="why-title" className="text-balance text-2xl font-bold sm:text-3xl lg:col-span-4">
+            {h.whyTitle}
+          </h2>
+          <ul className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:col-span-8">
+            {features.map(([key, title, text]) => (
+              <li key={key} className="flex gap-4">
+                <span className="mt-0.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-50">{ICONS[key]}</span>
+                <div>
+                  <h3 className="text-lg font-semibold">{title}</h3>
+                  <p className="mt-1 text-muted">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       {/* Before buying: ask for a real sample. */}
-      <section aria-labelledby="sample-title" className="mx-auto max-w-6xl px-4">
+      <section aria-labelledby="sample-title" className="mx-auto max-w-6xl px-4 pt-16 lg:pt-24">
         <div className="grid items-center gap-10 rounded-[var(--radius-panel)] bg-white px-6 py-12 ring-1 ring-line sm:px-12 lg:grid-cols-2">
           <div className="relative mx-auto h-56 w-64 sm:h-64 sm:w-72" aria-hidden>
             {fan.map((c, i) => (
               <span
                 key={c.code}
                 className="absolute bottom-4 left-1/2 h-48 w-14 origin-bottom rounded-lg border border-black/10 sm:h-56 sm:w-16"
-                style={{ background: c.hex, transform: `translateX(-50%) rotate(${(i - (fan.length - 1) / 2) * 9}deg)` }}
+                style={{
+                  background: c.hex,
+                  transform: `translateX(-50%) rotate(${(i - (fan.length - 1) / 2) * 9}deg)`,
+                }}
               >
                 <span className="absolute inset-x-0 bottom-0 rounded-b-lg bg-white/90 py-1 text-center text-[9px] font-semibold text-ink" dir="ltr">
                   {c.code.replace("RAL ", "")}

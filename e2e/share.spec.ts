@@ -60,3 +60,16 @@ test("QR poster for the shop points to the editor and can be printed", async ({ 
   await expect(page.getByTestId("print")).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("save & send before painting: an empty state leads back to the walls", async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto("/ar/editor");
+  await page.getByTestId("sample-room").click();
+  await expect(page.getByTestId("render-canvas")).toBeVisible();
+  await goStep(page, "share");
+  await expect(page.getByTestId("share-empty")).toBeVisible();
+  await expect(page.getByTestId("qty-result")).toHaveCount(0);
+  await page.getByTestId("share-back").click();
+  await expect(page.getByTestId("step-walls")).toHaveAttribute("aria-current", "step");
+  expect(errors).toEqual([]);
+});

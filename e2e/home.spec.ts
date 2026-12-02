@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { collectErrors } from "./helpers";
+import { collectErrors, goStep } from "./helpers";
 
 test("home: brand logo, live demo repaints the walls when a colour is tapped", async ({ page }) => {
   const errors = collectErrors(page);
@@ -31,5 +31,17 @@ test("home: brand logo, live demo repaints the walls when a colour is tapped", a
   // The main action opens the editor.
   await page.getByTestId("home-start").click();
   await expect(page).toHaveURL(/\/ar\/editor$/);
+  expect(errors).toEqual([]);
+});
+
+test("home: a colour collection opens the colour chart on that collection", async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto("/ar");
+  await page.locator('[data-testid="home-collections"] [data-group="softGreen"]').click();
+  await expect(page).toHaveURL(/\/ar\/editor\?group=softGreen$/);
+  await page.getByTestId("sample-room").click();
+  await expect(page.getByTestId("render-canvas")).toBeVisible();
+  await goStep(page, "colors");
+  await expect(page.getByTestId("group-softGreen")).toHaveAttribute("aria-checked", "true");
   expect(errors).toEqual([]);
 });

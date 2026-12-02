@@ -132,39 +132,47 @@ export function HeroDemo() {
         )}
       </div>
       <figcaption className="flex flex-col gap-3">
-        <div role="radiogroup" aria-label={t("home.demoLabel")} className="flex flex-wrap items-end gap-2" data-testid="hero-chips">
-          <span className="me-1 self-center text-sm font-medium text-ink">{t("home.demoLabel")}</span>
-          {paints.map((p) => {
-            const on = selected === p.code;
-            return (
-              <button
-                key={p.code}
-                type="button"
-                role="radio"
-                aria-checked={on}
-                aria-label={`${p.code} ${colorName(p, locale) ?? ""}`}
-                disabled={!ready}
-                onClick={() => setSelected(p.code)}
-                data-code={p.code}
-                className={`group flex w-12 flex-col items-stretch gap-1 rounded-lg p-1 transition-[transform,box-shadow] sm:w-14 ${on ? "-translate-y-1 bg-white shadow-md ring-2 ring-ink" : "hover:-translate-y-0.5 hover:bg-white"}`}
-              >
-                <span className="block h-12 rounded-md border border-black/10 sm:h-14" style={{ background: p.hex }} />
-                <span className="text-center text-[10px] font-medium leading-none text-muted tabular-nums" dir="ltr">
-                  {p.code.replace("RAL ", "")}
-                </span>
-              </button>
-            );
-          })}
-          <button
-            type="button"
-            role="radio"
-            aria-checked={selected === null}
-            disabled={!ready}
-            onClick={() => setSelected(null)}
-            className={`min-h-10 self-center rounded-full border px-3 text-sm font-medium transition-colors ${selected === null ? "border-ink bg-ink text-white" : "border-line bg-white hover:border-ink/40"}`}
-          >
-            {t("home.demoOriginal")}
-          </button>
+        <div role="radiogroup" aria-label={t("home.demoLabel")} className="flex flex-col gap-2 sm:flex-row sm:items-end sm:gap-3" data-testid="hero-chips">
+          <span className="text-sm font-medium text-ink sm:mb-6">{t("home.demoLabel")}</span>
+          <div className="grid grid-cols-8 gap-1.5 sm:flex sm:flex-wrap sm:gap-2">
+            {paints.map((p) => {
+              const on = selected === p.code;
+              return (
+                <button
+                  key={p.code}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  aria-label={`${p.code} ${colorName(p, locale) ?? ""}`}
+                  disabled={!ready}
+                  onClick={() => setSelected(p.code)}
+                  data-code={p.code}
+                  className={`flex flex-col items-stretch gap-1 rounded-lg p-1 transition-[transform,box-shadow] sm:w-14 ${on ? "-translate-y-1 bg-white shadow-md ring-2 ring-ink" : "hover:-translate-y-0.5 hover:bg-white"}`}
+                >
+                  <span className="block h-10 rounded-md border border-black/10 sm:h-14" style={{ background: p.hex }} />
+                  <span className="text-center text-[10px] font-medium leading-none text-muted tabular-nums" dir="ltr">
+                    {p.code.replace("RAL ", "")}
+                  </span>
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              role="radio"
+              aria-checked={selected === null}
+              disabled={!ready}
+              onClick={() => setSelected(null)}
+              data-testid="hero-original"
+              className={`flex flex-col items-stretch gap-1 rounded-lg p-1 transition-[transform,box-shadow] sm:w-14 ${selected === null ? "-translate-y-1 bg-white shadow-md ring-2 ring-ink" : "hover:-translate-y-0.5 hover:bg-white"}`}
+            >
+              <span
+                className="block h-10 rounded-md border border-black/10 sm:h-14"
+                style={{ background: "repeating-linear-gradient(45deg,#fff 0 4px,#e2dfda 4px 8px)" }}
+                aria-hidden
+              />
+              <span className="truncate text-center text-[10px] font-medium leading-none text-muted">{t("home.demoOriginal")}</span>
+            </button>
+          </div>
         </div>
         <p className="text-xs text-muted">{t("home.demoCaption")}</p>
       </figcaption>

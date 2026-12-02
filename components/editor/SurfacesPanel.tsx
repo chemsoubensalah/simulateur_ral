@@ -63,7 +63,12 @@ export function SurfacesPanel({ surfaces, selectedId, onSelect, onAdd, onRename,
                   className="w-full rounded-md bg-transparent px-1 text-base font-semibold focus:bg-white"
                 />
                 <p className="px-1 text-sm text-muted">
-                  <span dir="ltr">{(s.paintId && getColor(s.paintId)?.code) ?? s.hex ?? t("surfaces.noColor")}</span> · {t("surfaces.coverage", { pct: formatNumber(s.coverage * 100, { maximumFractionDigits: 1 }) })}
+                  <span dir="ltr">{(s.paintId && getColor(s.paintId)?.code) ?? s.hex ?? t("surfaces.noColor")}</span> ·{" "}
+                  {s.coverage > 0 ? (
+                    t("surfaces.coverage", { pct: formatNumber(s.coverage * 100, { maximumFractionDigits: 1 }) })
+                  ) : (
+                    <span className="text-brand-700">{t("surfaces.notYet")}</span>
+                  )}
                 </p>
               </div>
               <button

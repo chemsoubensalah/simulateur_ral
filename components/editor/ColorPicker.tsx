@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n/client";
 import {
   closestColors,
@@ -194,13 +194,31 @@ function useScope(): [Scope, (s: Scope) => void] {
 
 /* ---------------- catalogue ---------------- */
 
+/** The colour collection picked on the home page applies to the first colour chart only. */
+let linkGroupUsed = false;
+
 function CatalogTab({ surface, onPick }: Props) {
   const { t, formatNumber } = useI18n();
   const [scope, setScope] = useScope();
   const [query, setQuery] = useState("");
   const [family, setFamily] = useState<ColorFamily | null>(null);
-  // Start with the shop's most popular colours: a short list instead of hundreds.
-  const [group, setGroup] = useState<GroupId | "favorites" | null>("popular");
+  // Start with the collection chosen on the home page (?group=…, used once), else the shop's most popular colours.
+  const [group, setGroup] = useState<GroupId | "favorites" | null>(() => {
+    if (linkGroupUsed || typeof window === "undefined") return "popular";
+    linkGroupUsed = true;
+    const wanted = new URLSearchParams(window.location.search).get("group");
+    return GROUP_IDS.find((g) => g === wanted) ?? "popular";
+  });
+  const groupsRef = useRef<HTMLDivElement>(null);
+  // Bring the chosen collection into view in its scrolling row (without moving the page).
+  useEffect(() => {
+    const row = groupsRef.current;
+    const card = row?.querySelector<HTMLElement>('[aria-checked="true"]');
+    if (!row || !card) return;
+    const r = row.getBoundingClientRect();
+    const c = card.getBoundingClientRect();
+    row.scrollLeft += c.left + c.width / 2 - (r.left + r.width / 2);
+  }, []);
   const [limit, setLimit] = useState(PAGE);
   const { favorites, isFavorite } = useFavorites();
   const results = useMemo(() => {
@@ -232,7 +250,7 @@ function CatalogTab({ surface, onPick }: Props) {
           spellCheck={false}
         />
       </label>
-      <div role="radiogroup" aria-label={t("color.groups")} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" data-testid="color-groups">
+      <div ref={groupsRef} role="radiogroup" aria-label={t("color.groups")} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" data-testid="color-groups">
         {favorites.length > 0 && (
           <GroupCard
             active={group === "favorites"}

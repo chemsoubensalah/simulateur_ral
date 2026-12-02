@@ -35,8 +35,8 @@ describe("i18n", () => {
   });
 
   it("interpolates parameters", () => {
-    expect(translate(en, "surfaces.defaultName", { n: 3 })).toBe("Surface 3");
-    expect(translate(ar, "surfaces.defaultName", { n: 3 })).toBe("سطح 3");
+    expect(translate(en, "surfaces.defaultName", { n: 3 })).toBe("Wall 3");
+    expect(translate(ar, "surfaces.defaultName", { n: 3 })).toBe("جدار 3");
   });
 
   it("Arabic is RTL, others LTR", () => {
