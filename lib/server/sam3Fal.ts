@@ -8,7 +8,22 @@ import { maskSize, SAM3_MIN_SCORE, SAM3_PROMPTS, type Sam3Kind } from "@/lib/seg
 const ENDPOINT = "https://fal.run/fal-ai/sam-3/image";
 
 type FalImage = { url: string; width?: number; height?: number };
-type FalOutput = { masks?: FalImage[]; scores?: number[]; metadata?: { index?: number; score?: number }[] };
+export type FalOutput = { masks?: FalImage[]; scores?: number[]; metadata?: { index?: number; score?: number }[] };
+
+/**
+ * Pairs each returned mask with its confidence. fal documents the score in
+ * metadata[i] (with the mask's index) and, when include_scores is set, in a
+ * top-level scores list; prefer the metadata entry that names the mask.
+ */
+export function falScores(data: FalOutput): { image: FalImage; score: number }[] {
+  const masks = data.masks ?? [];
+  const byIndex = new Map<number, number>();
+  for (const m of data.metadata ?? []) if (typeof m?.index === "number" && typeof m.score === "number") byIndex.set(m.index, m.score);
+  return masks.map((image, i) => ({
+    image,
+    score: byIndex.get(i) ?? data.scores?.[i] ?? (typeof data.metadata?.[i]?.score === "number" ? data.metadata[i]!.score! : 1),
+  }));
+}
 
 async function maskBytes(img: FalImage): Promise<Buffer> {
   if (img.url.startsWith("data:")) return Buffer.from(img.url.slice(img.url.indexOf(",") + 1), "base64");
@@ -49,12 +64,10 @@ export async function sam3Fal(key: string, jpeg: Buffer, imgW: number, imgH: num
       });
       if (!res.ok) throw new Error(`fal ${res.status}: ${(await res.text()).slice(0, 200)}`);
       const data = (await res.json()) as FalOutput;
-      const masks = data.masks ?? [];
       const out: { kind: Sam3Kind; score: number; mask: Uint8Array }[] = [];
-      for (let i = 0; i < masks.length; i++) {
-        const score = data.scores?.[i] ?? data.metadata?.[i]?.score ?? 1;
+      for (const { image, score } of falScores(data)) {
         if (score < SAM3_MIN_SCORE[kind]) continue;
-        out.push({ kind, score, mask: await toBinary(await maskBytes(masks[i]!), width, height) });
+        out.push({ kind, score, mask: await toBinary(await maskBytes(image), width, height) });
       }
       return out;
     }),
