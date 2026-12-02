@@ -78,7 +78,7 @@ export function ColorPicker(p: Props) {
             aria-controls={`panel-${tb.id}`}
             data-testid={`tab-${tb.id}`}
             onClick={() => p.onTab(tb.id)}
-            className={`min-h-10 rounded-lg px-2 text-sm font-medium ${p.tab === tb.id ? "bg-brand-600 text-white" : "hover:bg-brand-50"}`}
+            className={`min-h-10 rounded-lg px-2 text-sm font-medium ${p.tab === tb.id ? "bg-ink text-white" : "hover:bg-black/5"}`}
           >
             {tb.label}
           </button>
@@ -152,7 +152,7 @@ export function Swatch({
       className="group flex min-w-0 flex-col items-stretch gap-1 text-start"
     >
       <span
-        className={`relative block rounded-lg border border-black/10 ${size === "lg" ? "h-14" : "aspect-square"} ${selected ? "ring-2 ring-brand-600 ring-offset-2" : "group-hover:ring-2 group-hover:ring-black/20"}`}
+        className={`relative block rounded-lg border border-black/10 ${size === "lg" ? "h-14" : "aspect-square"} ${selected ? "ring-2 ring-ink ring-offset-2" : "group-hover:ring-2 group-hover:ring-black/20"}`}
         style={{ background: color.hex }}
       >
         {favorite && (
@@ -315,7 +315,7 @@ function GroupCard({ active, onClick, label, dot, icon, testId }: { active: bool
       onClick={onClick}
       data-testid={testId}
       className={`flex w-[5.5rem] shrink-0 flex-col items-center gap-1 rounded-2xl border-2 p-2 text-center text-xs font-semibold leading-tight ${
-        active ? "border-brand-600 bg-brand-50" : "border-line bg-white hover:bg-black/5"
+        active ? "border-ink bg-white" : "border-line bg-white hover:bg-black/5"
       }`}
     >
       <span className="flex h-10 w-10 items-center justify-center rounded-full border border-black/10 text-lg text-red-600" style={{ background: dot }} aria-hidden>
@@ -385,7 +385,7 @@ function IdeasTab({ surface, surfaceCount, onPick, onApplyPalette, photoColors }
               title={b.label}
               aria-label={`${b.label} ${b.hex}`}
               data-testid={`base-${b.key}`}
-              className={`h-10 w-10 rounded-full border-2 ${b.key === base?.key ? "border-brand-600 ring-2 ring-brand-600/30" : "border-white shadow"}`}
+              className={`h-10 w-10 rounded-full border-2 ${b.key === base?.key ? "border-white ring-2 ring-ink" : "border-white shadow"}`}
               style={{ background: b.hex }}
             />
           ))}
@@ -458,7 +458,7 @@ function PaletteRow({
         ))}
       </div>
       {surfaceCount > 1 && !compact && (
-        <button type="button" onClick={() => onApply(paints)} data-testid={`${testId}-apply`} className="min-h-10 w-fit rounded-lg border border-brand-600 bg-white px-3 text-sm font-medium text-brand-700 hover:bg-brand-50">
+        <button type="button" onClick={() => onApply(paints)} data-testid={`${testId}-apply`} className="min-h-10 w-fit rounded-lg border border-ink/70 bg-white px-3 text-sm font-medium text-ink hover:bg-canvas">
           {t("color.applyPalette")}
         </button>
       )}
@@ -516,12 +516,12 @@ function MatchTab({ surface, onPick, onCustom, picked, onPicked, eyedropper, onE
           onClick={() => onEyedropper(!eyedropper)}
           aria-pressed={eyedropper}
           data-testid="eyedropper"
-          className={`min-h-11 rounded-lg border px-3 text-sm font-medium ${eyedropper ? "border-brand-600 bg-brand-600 text-white" : "border-brand-600 bg-white text-brand-700 hover:bg-brand-50"}`}
+          className={`min-h-11 rounded-lg border px-3 text-sm font-medium ${eyedropper ? "border-ink bg-ink text-white" : "border-ink/70 bg-white text-ink hover:bg-canvas"}`}
         >
           {t("color.eyedropper")}
         </button>
       </div>
-      {eyedropper && <p className="text-xs text-brand-700">{t("color.eyedropperHint")}</p>}
+      {eyedropper && <p className="text-xs font-medium text-ink">{t("color.eyedropperHint")}</p>}
 
       <div className="flex items-center gap-3 rounded-xl border border-line bg-white p-2">
         <span className="h-10 w-10 shrink-0 rounded-lg border border-black/10" style={{ background: target }} aria-hidden />

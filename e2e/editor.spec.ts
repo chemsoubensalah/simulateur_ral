@@ -37,7 +37,7 @@ test("root redirects to Arabic with RTL layout", async ({ page }) => {
   await expect(page).toHaveURL(/\/ar$/);
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(page.locator("html")).toHaveAttribute("lang", "ar");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("أعد طلاء");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("شاهد جدارك");
 });
 
 test("language switcher changes locale and direction", async ({ page }) => {
@@ -45,7 +45,7 @@ test("language switcher changes locale and direction", async ({ page }) => {
   await page.getByLabel("اللغة").selectOption("de");
   await expect(page).toHaveURL(/\/de$/);
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Streichen");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Sehen Sie Ihre Wand");
 });
 
 test("upload → paint wall → change color → compare → undo → download", async ({ page, isMobile }) => {

@@ -39,7 +39,7 @@ export function ColorPanel(props: Props) {
 
   return (
     <section aria-labelledby="color-title" className="flex flex-col gap-4">
-      <h2 id="color-title" className="text-sm font-semibold uppercase tracking-wide text-muted">
+      <h2 id="color-title" className="text-base font-semibold text-ink">
         {t("color.title")} — {surface.name}
       </h2>
 
@@ -82,7 +82,7 @@ export function ColorPanel(props: Props) {
             onClick={() => onCompareAdd(paint)}
             disabled={compareList.some((c) => c.id === paint.id)}
             data-testid="compare-add"
-            className="min-h-10 shrink-0 rounded-xl border border-brand-600 px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50 disabled:opacity-40"
+            className="min-h-10 shrink-0 rounded-xl border border-ink/70 px-3 text-sm font-semibold text-ink hover:bg-canvas disabled:opacity-40"
           >
             + {t("color.compareAdd")}
           </button>
@@ -95,7 +95,7 @@ export function ColorPanel(props: Props) {
       )}
 
       {compareList.length > 0 && (
-        <div className="flex flex-col gap-2 rounded-2xl border border-brand-100 bg-brand-50 p-3" data-testid="compare-tray">
+        <div className="flex flex-col gap-2 rounded-2xl bg-canvas p-3 ring-1 ring-line" data-testid="compare-tray">
           <p className="text-sm font-semibold">{t("color.compareTray", { n: formatNumber(compareList.length) })}</p>
           <ul className="flex gap-2">
             {compareList.map((c) => (
@@ -141,7 +141,7 @@ export function ColorPanel(props: Props) {
               aria-checked={surface.finish === f}
               onClick={() => onFinish(f)}
               data-testid={`finish-${f}`}
-              className={`min-h-10 rounded-lg px-4 text-sm font-medium ${surface.finish === f ? "bg-brand-600 text-white" : "hover:bg-brand-50"}`}
+              className={`min-h-10 rounded-lg px-4 text-sm font-medium ${surface.finish === f ? "bg-ink text-white" : "hover:bg-black/5"}`}
             >
               {t(`color.${f}`)}
             </button>

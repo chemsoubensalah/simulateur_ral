@@ -7,6 +7,11 @@ import { getMessages } from "@/lib/i18n/messages";
 import { I18nProvider } from "@/lib/i18n/client";
 import { SiteHeader } from "@/components/SiteHeader";
 import { BRAND } from "@/lib/brand";
+import { Readex_Pro } from "next/font/google";
+import { SiteFooter } from "@/components/SiteFooter";
+
+/** Readex Pro: one family for Arabic and Latin, built on Lexend (designed for easy reading). */
+const readex = Readex_Pro({ subsets: ["arabic", "latin"], weight: ["400", "500", "600", "700"], variable: "--font-readex", display: "swap" });
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -28,7 +33,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#187259",
+  themeColor: "#e91b23",
 };
 
 export default async function LocaleLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
@@ -36,7 +41,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   if (!isLocale(locale)) notFound();
   const messages = getMessages(locale);
   return (
-    <html lang={locale} dir={dirFor(locale)}>
+    <html lang={locale} dir={dirFor(locale)} className={readex.variable}>
       <body className="antialiased">
         <I18nProvider locale={locale} messages={messages}>
           <a
@@ -47,6 +52,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           </a>
           <SiteHeader />
           <main id="main">{children}</main>
+          <SiteFooter />
         </I18nProvider>
       </body>
     </html>

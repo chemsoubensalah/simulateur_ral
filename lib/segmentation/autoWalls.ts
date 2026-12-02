@@ -108,6 +108,21 @@ export function distanceInside(bin: Uint8Array, W: number, H: number): Float32Ar
   return d;
 }
 
+function dilate(bin: Uint8Array, W: number, H: number, r: number): Uint8Array {
+  let cur = bin;
+  for (let k = 0; k < r; k++) {
+    const out = cur.slice();
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++) {
+        const i = y * W + x;
+        if (cur[i]) continue;
+        if ((x > 0 && cur[i - 1]) || (x < W - 1 && cur[i + 1]) || (y > 0 && cur[i - W]) || (y < H - 1 && cur[i + W])) out[i] = 1;
+      }
+    cur = out;
+  }
+  return cur;
+}
+
 function erode(bin: Uint8Array, W: number, H: number): Uint8Array {
   const out = new Uint8Array(bin.length);
   for (let y = 1; y < H - 1; y++)
@@ -289,7 +304,8 @@ export async function buildAutoSurfaces(input: AutoInput): Promise<{ kind: "wall
       const labs = new Map(members.map((m) => [m.id, meanLab(m.bin, W, H, image.rgba, image.width, image.height)]));
       const onWall: AutoCandidate[] = [];
       for (const m of members) {
-        if (m.area > 0.05) continue;
+        // Up to the size of a large window or door.
+        if (m.area > 0.15) continue;
         const others = new Uint8Array(total);
         let host: AutoCandidate | null = null;
         for (const o of members) {
@@ -297,10 +313,17 @@ export async function buildAutoSurfaces(input: AutoInput): Promise<{ kind: "wall
           for (let i = 0; i < total; i++) if (o.bin[i]) others[i] = 1;
           if (!host || o.area > host.area) host = o;
         }
-        if (!host || enclosedBy(m.bin, others, W, H) < 0.75) continue;
+        // A thin unclaimed ring (a window frame, a shadow line) may separate it from the wall.
+        const around = dilate(others, W, H, 2);
+        const enc = enclosedBy(m.bin, around, W, H);
         const a = labs.get(m.id);
-        const b = labs.get(host.id);
-        if (a && b && deltaE2000(a, b, 3) > 6 && sharpBorderShare(m.bin, W, H, image) >= 0.5) onWall.push(m);
+        const b = host ? labs.get(host.id) : null;
+        const de = a && b ? deltaE2000(a, b, 3) : 0;
+        const sharp = sharpBorderShare(m.bin, W, H, image);
+        if (!host || sharp < 0.5) continue;
+        // Inside the wall and a different colour — or partly inside (a plant standing in front
+        // of it, a door reaching the floor) and a clearly different colour.
+        if ((enc >= 0.75 && de > 6) || (enc >= 0.4 && de > 15)) onWall.push(m);
       }
       if (onWall.length) {
         members = members.filter((m) => !onWall.includes(m));

@@ -72,7 +72,7 @@ export function Toolbar(p: Props) {
               data-testid={`smart-${m}`}
               onClick={() => p.onSmartMode(m)}
               className={`flex min-h-11 items-center gap-1.5 rounded-lg px-4 text-base font-medium ${
-                p.smartMode === m ? (m === "add" ? "bg-brand-600 text-white" : "bg-red-600 text-white") : "hover:bg-brand-50"
+                p.smartMode === m ? (m === "add" ? "bg-ink text-white" : "bg-brand-600 text-white") : "hover:bg-black/5"
               }`}
             >
               {m === "add" ? <PlusIcon width={18} height={18} /> : <MinusIcon width={18} height={18} />}
@@ -101,7 +101,7 @@ export function Toolbar(p: Props) {
               disabled={p.compare}
               onClick={() => p.onTool(tool.id)}
               className={`flex min-h-11 min-w-11 flex-col items-center justify-center rounded-lg px-2 text-[11px] font-medium disabled:opacity-40 ${
-                p.tool === tool.id ? "bg-brand-600 text-white" : "text-ink hover:bg-brand-50"
+                p.tool === tool.id ? "bg-ink text-white" : "text-ink hover:bg-black/5"
               }`}
             >
               {tool.icon}
@@ -143,7 +143,7 @@ export function Toolbar(p: Props) {
                 aria-checked={p.lassoMode === m}
                 onClick={() => p.onLassoMode(m)}
                 className={`flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium ${
-                  p.lassoMode === m ? "bg-brand-600 text-white" : "hover:bg-brand-50"
+                  p.lassoMode === m ? "bg-ink text-white" : "hover:bg-black/5"
                 }`}
               >
                 {m === "add" ? <PlusIcon width={18} height={18} /> : <MinusIcon width={18} height={18} />}
@@ -185,7 +185,7 @@ function IconButton({
       title={label}
       data-testid={testId}
       className={`flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg disabled:opacity-35 ${wide ? "px-3" : ""} ${
-        pressed ? "bg-brand-100 text-brand-700" : "hover:bg-brand-50"
+        pressed ? "bg-ink text-white" : "hover:bg-black/5"
       }`}
     >
       {children}

@@ -1,25 +1,49 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { useI18n } from "@/lib/i18n/client";
 import { BRAND } from "@/lib/brand";
 
+/** The logo in the visitor's script: Arabic lockup for Arabic, Latin otherwise. */
+export function BrandLogo({ className = "h-10 w-auto" }: { className?: string }) {
+  const { locale } = useI18n();
+  const ar = locale === "ar";
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={ar ? "/brand/logo-ar.webp" : "/brand/logo-en.webp"}
+      width={ar ? 378 : 362}
+      height={192}
+      alt={BRAND.name}
+      className={className}
+      decoding="async"
+    />
+  );
+}
+
 export function SiteHeader() {
   const { t, locale } = useI18n();
+  const pathname = usePathname();
+  const inEditor = pathname.endsWith("/editor");
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur print:hidden">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4">
-        <Link href={`/${locale}`} className="flex min-w-0 items-center gap-2 text-ink sm:gap-2.5" aria-label={BRAND.name}>
-          <span aria-hidden className="inline-block h-6 w-6 shrink-0 sm:h-7 sm:w-7 rounded-full bg-[conic-gradient(#e4572e,#f3a712,#29bf12,#1f8a70,#2e86ab,#a23b72,#e4572e)] shadow-inner" />
-          <span className="flex min-w-0 flex-col leading-none">
-            <span className="whitespace-nowrap text-base font-extrabold tracking-wide sm:text-lg" dir="ltr">
-              {BRAND.name}
-            </span>
-            <span className="hidden whitespace-nowrap text-[11px] font-medium text-muted min-[360px]:block">{t("common.tagline")}</span>
-          </span>
+    <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur print:hidden">
+      <div className={`mx-auto flex h-14 items-center justify-between gap-3 px-4 ${inEditor ? "max-w-none" : "max-w-6xl"}`}>
+        <Link href={`/${locale}`} className="-my-1 shrink-0 rounded-md" aria-label={`${BRAND.name} — ${t("nav.home")}`}>
+          <BrandLogo className="h-10 w-auto" />
         </Link>
-        <LanguageSwitcher />
+        <div className="flex items-center gap-2">
+          <LanguageSwitcher />
+          {!inEditor && (
+            <Link
+              href={`/${locale}/editor`}
+              className="hidden min-h-10 items-center rounded-full bg-brand-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-700 sm:inline-flex"
+            >
+              {t("nav.start")}
+            </Link>
+          )}
+        </div>
       </div>
     </header>
   );

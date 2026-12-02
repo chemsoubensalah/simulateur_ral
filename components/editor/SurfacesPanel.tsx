@@ -23,7 +23,7 @@ export function SurfacesPanel({ surfaces, selectedId, onSelect, onAdd, onRename,
   return (
     <section aria-labelledby="surfaces-title" className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
-        <h2 id="surfaces-title" className="text-sm font-semibold uppercase tracking-wide text-muted">
+        <h2 id="surfaces-title" className="text-base font-semibold text-ink">
           {title ?? t("surfaces.title")}
         </h2>
         {onAdd && (
@@ -31,7 +31,7 @@ export function SurfacesPanel({ surfaces, selectedId, onSelect, onAdd, onRename,
           type="button"
           onClick={onAdd}
           data-testid="add-surface"
-          className="inline-flex min-h-10 items-center gap-1 rounded-full border border-brand-600 px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50"
+          className="inline-flex min-h-10 items-center gap-1 rounded-full border border-ink/70 px-3 text-sm font-semibold text-ink hover:bg-canvas"
         >
           <PlusIcon width={18} height={18} /> {t("surfaces.add")}
         </button>
@@ -43,7 +43,7 @@ export function SurfacesPanel({ surfaces, selectedId, onSelect, onAdd, onRename,
           return (
             <li
               key={s.id}
-              className={`flex items-center gap-2 rounded-xl border p-1.5 ${selected ? "border-brand-500 bg-brand-50" : "border-line bg-white"}`}
+              className={`flex items-center gap-2 rounded-xl border p-1.5 ${selected ? "border-ink bg-white shadow-[0_0_0_1px_var(--color-ink)]" : "border-line bg-white"}`}
             >
               <button
                 type="button"

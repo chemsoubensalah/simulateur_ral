@@ -47,7 +47,7 @@ export function SharePanel({ surfaces, onDownload, onEdit, onNewPhoto, lightSwit
                 <button
                   type="button"
                   onClick={() => onEdit(s.id)}
-                  className="min-h-11 shrink-0 rounded-xl border border-brand-600 px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50"
+                  className="min-h-11 shrink-0 rounded-xl border border-ink/70 px-3 text-sm font-semibold text-ink hover:bg-canvas"
                 >
                   {t("color.change")}
                 </button>

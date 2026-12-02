@@ -20,7 +20,7 @@ export function LightSwitch({ value, onChange }: { value: LightMode; onChange: (
             aria-checked={value === m}
             onClick={() => onChange(m)}
             data-testid={`light-${m}`}
-            className={`min-h-10 rounded-lg px-2 text-sm font-medium ${value === m ? "bg-brand-600 text-white" : "hover:bg-brand-50"}`}
+            className={`min-h-10 rounded-lg px-2 text-sm font-medium ${value === m ? "bg-ink text-white" : "hover:bg-black/5"}`}
           >
             {t(`light.${m}`)}
           </button>

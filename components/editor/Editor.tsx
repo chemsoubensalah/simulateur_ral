@@ -1181,9 +1181,7 @@ export function Editor() {
         <button type="button" onClick={paintAllWalls} data-testid="paint-all-walls-floating" className={`${pill} bg-brand-600 text-white`}>
           <SparkleIcon width={18} height={18} /> {t("ai.paintAllWalls")}
         </button>
-        <button type="button" onClick={startDetect} data-testid="detect-floating" className={`${pill} bg-white text-brand-700`}>
-          {t("editor.detect")}
-        </button>
+
       </div>
     );
   } else if (autoBusy) {
@@ -1265,7 +1263,7 @@ export function Editor() {
             )}
             <Toolbar part="smart" {...toolbarProps} />
             {selected && selected.coverage === 0 && tool !== "smart" && (
-              <p className="rounded-xl bg-brand-50 p-3 text-sm text-brand-700" role="status">
+              <p className="rounded-xl bg-white p-3 text-sm text-ink ring-1 ring-line" role="status">
                 {t("editor.emptyMaskHint")}
               </p>
             )}
@@ -1291,7 +1289,7 @@ export function Editor() {
                   onClick={startDetect}
                   disabled={!aiReady || !!pick}
                   data-testid="detect"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-brand-600 bg-white px-4 text-sm font-semibold text-brand-700 hover:bg-brand-50 disabled:opacity-50"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-ink/70 bg-white px-4 text-sm font-semibold text-ink hover:bg-canvas disabled:opacity-50"
                 >
                   {pick?.status === "loading" ? <SpinnerIcon width={18} height={18} /> : <SparkleIcon width={18} height={18} />}
                   {pick?.status === "loading" ? t("editor.detecting") : t("editor.detect")}
@@ -1320,7 +1318,7 @@ export function Editor() {
                         onClick={() => refineSurface(selected.id)}
                         disabled={refining || selected.coverage === 0}
                         data-testid="refine"
-                        className="min-h-11 rounded-lg border border-brand-600 bg-white px-4 text-sm font-medium text-brand-700 hover:bg-brand-50 disabled:opacity-50"
+                        className="min-h-11 rounded-lg border border-ink/70 bg-white px-4 text-sm font-medium text-ink hover:bg-canvas disabled:opacity-50"
                       >
                         {refining ? t("editor.refining") : t("editor.refine")}
                       </button>

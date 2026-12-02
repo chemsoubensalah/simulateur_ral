@@ -1,55 +1,166 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
 import { isLocale } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";
+import { getColor } from "@/lib/color/catalog";
+import { HeroDemo } from "@/components/home/HeroDemo";
+
+const icon = "h-7 w-7 text-brand-600";
+const ICONS: Record<string, ReactNode> = {
+  walls: (
+    <svg viewBox="0 0 24 24" className={icon} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden>
+      <path d="M3 5.5 9 3v18l-6-2.5z" />
+      <path d="M9 3h12v18H9" />
+      <path d="M13 8h4v4h-4z" />
+    </svg>
+  ),
+  light: (
+    <svg viewBox="0 0 24 24" className={icon} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2.5v2.5M12 19v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M2.5 12H5M19 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8" />
+    </svg>
+  ),
+  can: (
+    <svg viewBox="0 0 24 24" className={icon} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden>
+      <path d="M5 7h14v12.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5z" />
+      <path d="M4 7h16M8 7a4 4 0 0 1 8 0" />
+      <path d="M8.5 13.5c1.2-1 2.3-1 3.5 0s2.3 1 3.5 0" strokeLinecap="round" />
+    </svg>
+  ),
+  chips: (
+    <svg viewBox="0 0 24 24" className={icon} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden>
+      <rect x="3" y="4" width="6" height="16" rx="1.5" />
+      <path d="m10.5 6.2 4.6-2a1.5 1.5 0 0 1 2 .8l3.3 7.8a1.5 1.5 0 0 1-.8 2l-9.1 3.9" />
+      <path d="M3 9h6M3 14h6" />
+    </svg>
+  ),
+};
+
+/** The fan deck every paint shop has on the counter, made of Alsy best sellers. */
+const FAN = ["RAL 9010", "RAL 1013", "RAL 1015", "RAL 7044", "RAL 6019", "RAL 5024", "RAL 3015", "RAL 1001", "RAL 7016"];
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const m = getMessages(locale);
-  const features = [
-    [m.home.feature1Title, m.home.feature1Text],
-    [m.home.feature2Title, m.home.feature2Text],
-    [m.home.feature3Title, m.home.feature3Text],
+  const h = m.home;
+  const num = new Intl.NumberFormat(locale === "ar" ? "ar-u-nu-latn" : locale);
+  const steps = [
+    [h.how1, h.how1Text],
+    [h.how2, h.how2Text],
+    [h.how3, h.how3Text],
   ] as const;
+  const features = [
+    ["walls", h.f1Title, h.f1Text],
+    ["light", h.f2Title, h.f2Text],
+    ["can", h.f3Title, h.f3Text],
+    ["chips", h.f4Title, h.f4Text],
+  ] as const;
+  const fan = FAN.map((c) => getColor(`ral-classic:${c}`)!).filter(Boolean);
+  const startHref = `/${locale}/editor`;
+
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:py-16">
-      <section className="text-center">
-        <h1 className="text-3xl font-bold leading-tight text-ink sm:text-5xl">{m.home.headline}</h1>
-        <p className="mx-auto mt-4 max-w-2xl text-lg text-muted">{m.home.sub}</p>
-        <Link
-          href={`/${locale}/editor`}
-          className="mt-8 inline-flex min-h-12 items-center rounded-full bg-brand-600 px-8 text-lg font-semibold text-white shadow-sm hover:bg-brand-700"
-        >
-          {m.home.start}
-        </Link>
+    <div className="overflow-x-clip">
+      {/* Hero: the promise, and the wall changing colour right next to it. */}
+      <section className="mx-auto grid max-w-6xl gap-10 px-4 pb-16 pt-8 sm:pt-14 lg:grid-cols-12 lg:items-center lg:gap-14 lg:pb-24">
+        <div className="lg:col-span-5">
+          <h1 className="text-balance text-[2rem] font-bold leading-[1.25] text-ink sm:text-5xl sm:leading-[1.2]">{h.headline}</h1>
+          <p className="mt-5 max-w-[46ch] text-pretty text-lg leading-relaxed text-muted">{h.sub}</p>
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <Link
+              href={startHref}
+              className="inline-flex min-h-14 items-center gap-3 rounded-full bg-brand-600 pe-7 ps-5 text-lg font-semibold text-white shadow-[0_10px_24px_-10px_rgba(233,27,35,0.7)] transition-colors hover:bg-brand-700"
+              data-testid="home-start"
+            >
+              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden>
+                <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.3-2h6l1.3 2h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" />
+                <circle cx="12" cy="12.5" r="3.5" />
+              </svg>
+              {h.start}
+            </Link>
+            <a href="#how" className="text-base font-medium text-ink underline decoration-line decoration-2 underline-offset-8 hover:decoration-ink">
+              {h.howLink}
+            </a>
+          </div>
+        </div>
+        <div className="relative lg:col-span-7">
+          <HeroDemo />
+        </div>
       </section>
-      <section aria-labelledby="how-title" className="mt-12">
-        <h2 id="how-title" className="text-center text-xl font-bold">{m.home.howTitle}</h2>
-        <ol className="mt-5 grid gap-3 sm:grid-cols-3">
-          {[m.home.how1, m.home.how2, m.home.how3].map((text, i) => (
-            <li key={text} className="flex items-center gap-3 rounded-2xl bg-brand-50 p-4 text-lg font-semibold text-brand-700">
-              <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-600 text-lg text-white">
-                {new Intl.NumberFormat(locale === "ar" ? "ar-u-nu-latn" : locale).format(i + 1)}
-              </span>
-              {text}
+
+      {/* How it works: a real sequence, joined by the brand's paint stroke. */}
+      <section id="how" aria-labelledby="how-title" className="scroll-mt-20 border-y border-line bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-16 lg:py-20">
+          <h2 id="how-title" className="text-2xl font-bold sm:text-3xl">
+            {h.howTitle}
+          </h2>
+          <ol className="relative mt-10 grid gap-10 sm:grid-cols-3 sm:gap-8">
+            <span className="swash-rule absolute inset-x-[16%] top-6 hidden opacity-80 sm:block" aria-hidden />
+            {steps.map(([title, text], i) => (
+              <li key={title} className="relative flex gap-4 sm:flex-col sm:items-center sm:text-center">
+                <span className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-600 text-lg font-bold text-white ring-8 ring-white">
+                  {num.format(i + 1)}
+                </span>
+                <div>
+                  <h3 className="text-lg font-semibold">{title}</h3>
+                  <p className="mt-1 max-w-[30ch] text-muted">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* What the customer gets. */}
+      <section aria-labelledby="why-title" className="mx-auto grid max-w-6xl gap-10 px-4 py-16 lg:grid-cols-12 lg:py-24">
+        <h2 id="why-title" className="text-balance text-2xl font-bold sm:text-3xl lg:col-span-4">
+          {h.whyTitle}
+        </h2>
+        <ul className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:col-span-8">
+          {features.map(([key, title, text]) => (
+            <li key={key} className="flex gap-4">
+              <span className="mt-0.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-50">{ICONS[key]}</span>
+              <div>
+                <h3 className="text-lg font-semibold">{title}</h3>
+                <p className="mt-1 text-muted">{text}</p>
+              </div>
             </li>
           ))}
-        </ol>
+        </ul>
       </section>
-      <ul className="mt-10 grid gap-4 sm:grid-cols-3">
-        {features.map(([title, text]) => (
-          <li key={title} className="rounded-2xl border border-line bg-surface p-5">
-            <h2 className="font-semibold">{title}</h2>
-            <p className="mt-2 text-sm text-muted">{text}</p>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-10 text-center">
-        <Link href={`/${locale}/qr`} className="text-sm text-muted underline hover:text-ink" data-testid="qr-link">
-          {m.qr.forShop}
-        </Link>
-      </p>
+
+      {/* Before buying: ask for a real sample. */}
+      <section aria-labelledby="sample-title" className="mx-auto max-w-6xl px-4">
+        <div className="grid items-center gap-10 rounded-[var(--radius-panel)] bg-white px-6 py-12 ring-1 ring-line sm:px-12 lg:grid-cols-2">
+          <div className="relative mx-auto h-56 w-64 sm:h-64 sm:w-72" aria-hidden>
+            {fan.map((c, i) => (
+              <span
+                key={c.code}
+                className="absolute bottom-4 left-1/2 h-48 w-14 origin-bottom rounded-lg border border-black/10 sm:h-56 sm:w-16"
+                style={{ background: c.hex, transform: `translateX(-50%) rotate(${(i - (fan.length - 1) / 2) * 9}deg)` }}
+              >
+                <span className="absolute inset-x-0 bottom-0 rounded-b-lg bg-white/90 py-1 text-center text-[9px] font-semibold text-ink" dir="ltr">
+                  {c.code.replace("RAL ", "")}
+                </span>
+              </span>
+            ))}
+            <span className="cmyk-ball absolute bottom-1 left-1/2 h-6 w-6 -translate-x-1/2 rounded-full ring-4 ring-white" />
+          </div>
+          <div>
+            <h2 id="sample-title" className="text-2xl font-bold sm:text-3xl">
+              {h.sampleTitle}
+            </h2>
+            <p className="mt-3 max-w-[48ch] text-lg leading-relaxed text-muted">{h.sampleText}</p>
+            <Link
+              href={startHref}
+              className="mt-8 inline-flex min-h-12 items-center rounded-full bg-ink px-6 font-semibold text-white transition-colors hover:bg-ink/85"
+            >
+              {h.start}
+            </Link>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

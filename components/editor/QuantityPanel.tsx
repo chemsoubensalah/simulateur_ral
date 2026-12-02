@@ -116,7 +116,7 @@ export function QuantityPanel({ surfaces, measures, onMeasure, settings, onSetti
                   aria-checked={m.mode === mode}
                   onClick={() => set({ mode })}
                   data-testid={`qty-mode-${mode}`}
-                  className={`min-h-10 rounded-lg px-1 text-sm font-medium ${m.mode === mode ? "bg-brand-600 text-white" : "hover:bg-brand-50"}`}
+                  className={`min-h-10 rounded-lg px-1 text-sm font-medium ${m.mode === mode ? "bg-ink text-white" : "hover:bg-black/5"}`}
                 >
                   {t(`qty.${mode}`)}
                 </button>
@@ -134,7 +134,7 @@ export function QuantityPanel({ surfaces, measures, onMeasure, settings, onSetti
               </div>
             )}
             {area > 0 ? (
-              <div className="rounded-xl bg-brand-50 p-3 text-brand-700" data-testid="qty-result">
+              <div className="rounded-xl bg-canvas p-3 text-ink" data-testid="qty-result">
                 <p className="font-semibold">{t("qty.result", { l: fmt1(liters), a: fmt1(area) })}</p>
                 <p className="mt-1 text-lg font-bold">
                   {t("qty.buy")}: <PlanText plan={plan} />
@@ -158,7 +158,7 @@ export function QuantityPanel({ surfaces, measures, onMeasure, settings, onSetti
                 role="radio"
                 aria-checked={settings.coats === n}
                 onClick={() => onSettings({ ...settings, coats: n })}
-                className={`rounded-lg text-base font-semibold ${settings.coats === n ? "bg-brand-600 text-white" : "hover:bg-brand-50"}`}
+                className={`rounded-lg text-base font-semibold ${settings.coats === n ? "bg-ink text-white" : "hover:bg-black/5"}`}
               >
                 {formatNumber(n)}
               </button>

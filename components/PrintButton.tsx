@@ -6,9 +6,9 @@ export function PrintButton({ label }: { label: string }) {
       type="button"
       onClick={() => window.print()}
       data-testid="print"
-      className="min-h-12 rounded-full bg-brand-600 px-8 text-lg font-semibold text-white hover:bg-brand-700 print:hidden"
+      className="inline-flex min-h-12 items-center gap-2 rounded-full bg-ink px-8 text-lg font-semibold text-white hover:bg-ink/85 print:hidden"
     >
-      🖨️ {label}
+      {label}
     </button>
   );
 }

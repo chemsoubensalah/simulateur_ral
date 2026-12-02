@@ -22,12 +22,12 @@ export function StepNav({ step, onStep, done }: { step: Step; onStep: (s: Step) 
                 aria-current={current ? "step" : undefined}
                 data-testid={`step-${s}`}
                 className={`flex min-h-14 w-full flex-col items-center justify-center gap-0.5 rounded-2xl border-2 px-1 text-sm font-semibold transition-colors ${
-                  current ? "border-brand-600 bg-brand-600 text-white" : done[s] ? "border-brand-500 bg-brand-50 text-brand-700" : "border-line bg-white text-ink hover:bg-brand-50"
+                  current ? "border-ink bg-ink text-white" : done[s] ? "border-line bg-white text-ink hover:border-ink/40" : "border-line bg-white text-muted hover:border-ink/40 hover:text-ink"
                 }`}
               >
                 <span
                   aria-hidden
-                  className={`flex h-6 w-6 items-center justify-center rounded-full text-xs ${current ? "bg-white text-brand-700" : done[s] ? "bg-brand-600 text-white" : "bg-black/10"}`}
+                  className={`flex h-6 w-6 items-center justify-center rounded-full text-xs ${current ? "bg-white text-ink" : done[s] ? "bg-brand-600 text-white" : "bg-black/5 text-muted"}`}
                 >
                   {done[s] && !current ? "✓" : formatNumber(i + 1)}
                 </span>
@@ -99,7 +99,7 @@ export function NextButton({ onClick, children, emphasis, testId }: { onClick: (
       onClick={onClick}
       data-testid={testId}
       className={`inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl px-5 text-lg font-bold shadow-sm ${
-        emphasis ? "bg-brand-600 text-white hover:bg-brand-700" : "border-2 border-brand-600 bg-white text-brand-700 hover:bg-brand-50"
+        emphasis ? "bg-brand-600 text-white hover:bg-brand-700" : "border-2 border-ink bg-white text-ink hover:bg-canvas"
       }`}
     >
       {children}

@@ -96,7 +96,7 @@ export function AiStatus({ status, compact = false, onRetry }: { status: SegStat
 
   const bar = pct !== null && (
     <div
-      className={`overflow-hidden rounded-full ${compact ? "mt-1 h-1 bg-white/25" : "mt-2 h-2 bg-brand-100"}`}
+      className={`overflow-hidden rounded-full ${compact ? "mt-1 h-1 bg-white/25" : "mt-2 h-2 bg-canvas"}`}
       role="progressbar"
       aria-valuemin={0}
       aria-valuemax={100}
@@ -104,7 +104,7 @@ export function AiStatus({ status, compact = false, onRetry }: { status: SegStat
       aria-label={text}
       data-testid={compact ? undefined : "ai-progress"}
     >
-      <div className={`h-full transition-[width] duration-500 ${compact ? "bg-white" : "bg-brand-600"}`} style={{ width: `${pct * 100}%` }} />
+      <div className={`h-full transition-[width] duration-500 ${compact ? "bg-white" : ""}`} style={{ width: `${pct * 100}%`, ...(compact ? {} : { background: "var(--swash)" }) }} />
     </div>
   );
 
@@ -130,7 +130,7 @@ export function AiStatus({ status, compact = false, onRetry }: { status: SegStat
 
   return (
     <div
-      className={`flex items-start gap-2 rounded-xl p-3 text-sm ${status.phase === "error" ? "bg-amber-50 text-amber-900" : "bg-brand-50 text-brand-700"}`}
+      className={`flex items-start gap-2 rounded-xl p-3 text-sm ${status.phase === "error" ? "bg-amber-50 text-amber-900" : "bg-white text-ink ring-1 ring-line"}`}
       data-testid="ai-status"
       data-phase={status.phase}
     >

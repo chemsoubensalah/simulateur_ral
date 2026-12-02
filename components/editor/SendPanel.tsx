@@ -66,7 +66,7 @@ export function SendPanel({ rows, getImage }: Props) {
       </a>
       <div className="grid grid-cols-2 gap-2">
         {canShare && (
-          <button type="button" onClick={share} data-testid="send-share" className="min-h-12 rounded-2xl border border-brand-600 bg-white px-3 font-semibold text-brand-700 hover:bg-brand-50">
+          <button type="button" onClick={share} data-testid="send-share" className="min-h-12 rounded-2xl border border-ink/70 bg-white px-3 font-semibold text-ink hover:bg-canvas">
             {t("send.share")}
           </button>
         )}
