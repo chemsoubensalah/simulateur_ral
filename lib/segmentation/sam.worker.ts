@@ -1,3 +1,4 @@
+import { protectWall } from "./protectWall";
 /// <reference lib="webworker" />
 /**
  * Segment Anything (SlimSAM) Web Worker.
@@ -330,6 +331,9 @@ async function decode(id: number, points: Point[], variant: number | null, merge
     }
   }
   const mask = finishMask(base, 0, seeds);
+  if (scene && positives.length && positives.every(p =>
+    sceneKind(sceneClassAt(scene!, p.x, p.y, image!.width, image!.height)) === "wall"))
+    protectWall(mask, scene, image.rgba, image.width, image.height);
   const total = hyps[0]!.bin.length;
   // Offer only visibly different alternatives for "Smaller / Larger" (SAM often
   // returns two near-identical masks).
@@ -402,7 +406,7 @@ async function autoSurfaces(): Promise<{ kind: "wall" | "ceiling"; mask: Uint8Ar
   const info = ensureCandidateInfo();
   const sg = sceneGrid();
   if (!info || !sg || !candidates || !emb || !image || !scene) return [];
-  return buildAutoSurfaces({
+  const result = await buildAutoSurfaces({
     candidates,
     info,
     scene,
@@ -413,6 +417,9 @@ async function autoSurfaces(): Promise<{ kind: "wall" | "ceiling"; mask: Uint8Ar
     image,
     decode: (prompts) => runDecoder(prompts),
   });
+  if (!image) return [];
+  for (const s of result) if (s.kind === "wall") protectWall(s.mask, scene, image.rgba, image.width, image.height);
+  return result;
 }
 
 async function sendAutoSurfaces(id: number) {

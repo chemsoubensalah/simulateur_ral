@@ -29,7 +29,7 @@ function load(): Promise<Loaded> {
     t.env.cacheDir = process.env.SAM_CACHE_DIR ?? path.join(os.tmpdir(), "colorvision-models");
     t.env.allowLocalModels = false;
     const [model, processor] = await Promise.all([
-      t.AutoModelForSemanticSegmentation.from_pretrained(SCENE_MODEL_ID, { dtype: "q8" }),
+      t.AutoModelForSemanticSegmentation.from_pretrained(SCENE_MODEL_ID, { dtype: "q8", session_options: { intraOpNumThreads: 2, interOpNumThreads: 1 } }),
       t.AutoProcessor.from_pretrained(SCENE_MODEL_ID),
     ]);
     return { model, processor, RawImage: t.RawImage } as unknown as Loaded;

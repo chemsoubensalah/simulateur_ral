@@ -30,6 +30,7 @@ import { CompareView } from "./CompareView";
 import { QuantityPanel, surfaceQuantities, type QuantitySettings } from "./QuantityPanel";
 import { SendPanel } from "./SendPanel";
 import { DEFAULT_COATS, DEFAULT_COVERAGE_M2_PER_L, defaultMeasure, type Measure } from "@/lib/paint/quantity";
+import { protectWall } from "@/lib/segmentation/protectWall";
 import { fullResolution, instanceAt, unionMask } from "@/lib/segmentation/sam3";
 import { brandSlug } from "@/lib/brand";
 import { CheckIcon, DownloadIcon, ImageIcon, MinusIcon, PlusIcon, SparkleIcon, SpinnerIcon } from "./icons";
@@ -136,6 +137,7 @@ export function Editor() {
 
   // AI segmentation
   const segRef = useRef<SegmentationClient | null>(null);
+  const [sceneAvailable, setSceneAvailable] = useState(false);
   const [seg, setSeg] = useState<SegStatus>({ phase: "idle" });
   const [segAttempt, setSegAttempt] = useState(0);
   const [smartMode, setSmartMode] = useState<BrushMode>("add");
@@ -449,7 +451,8 @@ export function Editor() {
 
   useEffect(() => {
     if (!image) return;
-    const client = new SegmentationClient(samModeFromUrl());
+    setSceneAvailable(false);
+    const client = new SegmentationClient(samModeFromUrl(), () => setSceneAvailable(true));
     segRef.current = client;
     const unsubscribe = client.subscribe(setSeg);
     client.start(image).catch(() => {
@@ -539,18 +542,30 @@ export function Editor() {
     try {
       let found: { kind: "wall" | "ceiling"; mask: Uint8Array }[] = [];
       // Most precise: SAM 3 on the server ("wall" / "ceiling"), when available.
-      const sam = await client.sam3Surfaces();
+      const sam = seg.phase === "ready" ? await client.sam3Surfaces() : null;
       if (sam && image && sam.some((m) => m.kind === "wall")) {
         for (const kind of ["wall", "ceiling"] as const) {
           const u = unionMask(sam.filter((m) => m.kind === kind));
-          if (u) found.push({ kind, mask: fullResolution(u, image.pixels, image.width, image.height) });
+          if (u) {
+            const mask = fullResolution(u, image.pixels, image.width, image.height);
+            if (kind === "wall") protectWall(mask, client.scene, image.pixels, image.width, image.height);
+            if (mask.some(Boolean)) found.push({ kind, mask });
+          }
         }
-      } else {
+      } else if (seg.phase === "ready") {
         await client.waitForUnderstanding(20_000);
         // The scene server may have been starting up: ask once more before giving up.
         if (!client.sceneReady) await client.retryScene(45_000);
-        found = await client.autoSurfaces();
+        found = await client.autoSurfaces().catch(() => []);
       }
+      if (client !== segRef.current) return;
+      // A slow or unavailable SAM download must not block scene-based painting.
+      if (!found.length && image && client.scene && seg.phase !== "ready") {
+        const mask = protectWall(new Uint8Array(image.width * image.height).fill(255),
+          client.scene, image.pixels, image.width, image.height);
+        if (mask.some(Boolean)) found.push({kind: "wall", mask});
+      }
+      found = found.filter(({ mask }) => mask.reduce((sum, v) => sum + v, 0) > mask.length * 255 * 0.0005);
       if (!found.length) {
         setNotice(t("ai.noWallsFound"));
         return;
@@ -1251,11 +1266,11 @@ export function Editor() {
           <>
             <p className="text-base font-medium">{t("steps.wallsHint")}</p>
             <AiStatus status={seg} onRetry={() => setSegAttempt((n) => n + 1)} />
-            {smartAvailable && (
+            {(smartAvailable || sceneAvailable) && (
               <button
                 type="button"
                 onClick={paintAllWalls}
-                disabled={!aiReady || autoBusy || !!pick}
+                disabled={(!aiReady && !sceneAvailable) || autoBusy || !!pick}
                 data-testid="paint-all-walls"
                 className="inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-brand-600 px-4 text-lg font-bold text-white shadow-sm hover:bg-brand-700 disabled:opacity-50"
               >

@@ -53,7 +53,7 @@ type Pending = { resolve: (msg: WorkerResponse) => void; reject: (e: Error) => v
 
 let serverAvailable: Promise<boolean> | null = null;
 export function isServerAvailable(): Promise<boolean> {
-  serverAvailable ??= fetch(SERVER_ENDPOINT, { method: "GET" })
+  serverAvailable ??= fetch(SERVER_ENDPOINT, { method: "GET", signal: AbortSignal.timeout(5000) })
     .then((r) => (r.ok ? (r.json() as Promise<{ available?: boolean }>) : { available: false }))
     .then((j) => !!j.available)
     .catch(() => false);
@@ -107,7 +107,7 @@ const WALLS_ENDPOINT = SAM3_URL ? `${SAM3_URL}/api/walls` : "/api/walls";
 let wallsInfo: Promise<{ available: boolean; provider: string | null }> | null = null;
 /** Whether the server offers SAM 3 walls, and which provider (checked once per page load). */
 export function wallsServer(): Promise<{ available: boolean; provider: string | null }> {
-  wallsInfo ??= fetch(WALLS_ENDPOINT)
+  wallsInfo ??= fetch(WALLS_ENDPOINT, {signal: AbortSignal.timeout(5000)})
     .then((r) => (r.ok ? r.json() : { available: false, provider: null }))
     .then((j: { available?: boolean; provider?: string | null }) => ({ available: !!j.available, provider: j.provider ?? null }))
     .catch(() => ({ available: false, provider: null }));
@@ -140,15 +140,16 @@ export async function fetchSam3(canvas: HTMLCanvasElement): Promise<Sam3Mask[] |
     const key = `sam3:${hash}`;
     const cached = await idbGet(key).catch(() => undefined);
     if (cached) return decodeSam3(cached.body);
+    const signal = AbortSignal.timeout(45000);
     for (let attempt = 0; attempt < 2; attempt++) {
-      const res = await fetch(WALLS_ENDPOINT, { method: "POST", body: blob, headers: { "content-type": "image/jpeg" }, signal: AbortSignal.timeout(150_000) }).catch(() => null);
+      const res = await fetch(WALLS_ENDPOINT, { method: "POST", body: blob, headers: { "content-type": "image/jpeg" }, signal }).catch(() => null);
       if (res?.ok) {
         const buf = await res.arrayBuffer();
         void idbPut(key, buf, "application/octet-stream").catch(() => undefined);
         return decodeSam3(buf);
       }
       // 429 = this visitor's or today's limit reached: use the built-in AI instead.
-      if (res && res.status < 500) return null;
+      if (signal.aborted || (res && res.status < 500)) return null;
       await new Promise((r) => setTimeout(r, 2000));
     }
   } catch {
@@ -161,14 +162,15 @@ export async function fetchSam3(canvas: HTMLCanvasElement): Promise<Sam3Mask[] |
 export async function fetchScene(canvas: HTMLCanvasElement): Promise<SceneMap | null> {
   try {
     const body = await canvasToJpeg(canvas, 1024);
-    for (let attempt = 0; attempt < 3; attempt++) {
-      const res = await fetch(SCENE_ENDPOINT, { method: "POST", body, headers: { "content-type": "image/jpeg" } }).catch(() => null);
+    const signal = AbortSignal.timeout(45000);
+    for (let attempt = 0; attempt < 3 && !signal.aborted; attempt++) {
+      const res = await fetch(SCENE_ENDPOINT, { method: "POST", body, signal, headers: { "content-type": "image/jpeg" } }).catch(() => null);
       if (res?.ok) {
         const { header, payload } = unpackEnvelope<SceneResponseHeader>(await res.arrayBuffer());
         return { width: header.width, height: header.height, classes: payload.slice() };
       }
       // Retry server errors and timeouts (e.g. a cold start loading the model); give up on 4xx.
-      if (res && res.status < 500) return null;
+      if (signal.aborted || (res && res.status < 500)) return null;
       await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
     }
   } catch {
@@ -178,16 +180,18 @@ export async function fetchScene(canvas: HTMLCanvasElement): Promise<SceneMap | 
 }
 
 export async function fetchServerEmbeddings(canvas: HTMLCanvasElement): Promise<ExternalEmbeddings> {
-  const cachedPe = await idbGet(PE_CACHE_KEY);
+  const cachedPe = await idbGet(PE_CACHE_KEY).catch(() => undefined);
   const body = await canvasToJpeg(canvas, 1024);
+  const signal = AbortSignal.timeout(45000);
   let res: Response | null = null;
   // Retry briefly when the server is busy (503) or the network hiccups.
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < 3 && !signal.aborted; attempt++) {
     try {
-      res = await fetch(`${SERVER_ENDPOINT}?pe=${cachedPe ? 0 : 1}`, { method: "POST", body, headers: { "content-type": "image/jpeg" } });
+      res = await fetch(`${SERVER_ENDPOINT}?pe=${cachedPe ? 0 : 1}`, { method: "POST", body, signal, headers: { "content-type": "image/jpeg" } });
       if (res.status !== 503) break;
     } catch {
       res = null;
+      if (signal.aborted) break;
     }
     await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
   }
@@ -200,7 +204,7 @@ export async function fetchServerEmbeddings(canvas: HTMLCanvasElement): Promise<
   if (header.hasPositional) {
     const pe = halves.slice(n, 2 * n);
     positionalEmbeddings = decodeHalf(pe);
-    void idbPut(PE_CACHE_KEY, pe.buffer);
+    void idbPut(PE_CACHE_KEY, pe.buffer).catch(() => undefined);
   } else if (cachedPe) {
     positionalEmbeddings = decodeHalf(new Uint16Array(cachedPe.body));
   } else throw new Error("Missing positional embeddings");
@@ -242,7 +246,7 @@ export class SegmentationClient {
     return () => this.surfaceListeners.delete(fn);
   }
 
-  constructor(private readonly mode: SegmentationMode = "auto") {}
+  constructor(private readonly mode: SegmentationMode = "auto", private readonly onScene?: () => void) {}
 
   subscribe(fn: (s: SegStatus) => void): () => void {
     this.listeners.add(fn);
@@ -302,9 +306,17 @@ export class SegmentationClient {
     const id = this.nextId++;
     if (body.type === "decode") this.latestDecode = id;
     return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.pending.delete(id);
+        reject(new Error("AI timeout: " + body.type));
+      }, body.type === "init" ? 60_000 : 45_000);
       this.pending.set(id, {
-        resolve: (m) => (m.type === expect ? resolve(m as Extract<WorkerResponse, { type: T }>) : reject(new Error(`Unexpected ${m.type}`))),
-        reject,
+        resolve: (m) => {
+          clearTimeout(timer);
+          if (m.type === expect) resolve(m as Extract<WorkerResponse, { type: T }>);
+          else reject(new Error("Unexpected " + m.type));
+        },
+        reject: (error) => { clearTimeout(timer); reject(error); },
       });
       worker.postMessage({ ...body, id } as WorkerRequest, transfer);
     });
@@ -360,7 +372,11 @@ export class SegmentationClient {
     // Scene understanding runs on the server in parallel with everything else.
     this.scene = null;
     this.sceneCanvas = image.canvas;
-    this.scenePromise = this.mode === "device" ? null : fetchScene(image.canvas).then((s) => (this.scene = s));
+    this.scenePromise = this.mode === "device" ? null : fetchScene(image.canvas).then((s) => {
+      this.scene = s;
+      if (s && !this.disposed) this.onScene?.();
+      return s;
+    });
     // The most precise walls (SAM 3 on the server), when the server offers them.
     this.sam3Done = undefined;
     this.sam3Promise = null;
@@ -475,7 +491,7 @@ export class SegmentationClient {
    * enough for a CPU server, short for a GPU service); null when not available.
    */
   async sam3Surfaces(timeoutMs?: number): Promise<Sam3Mask[] | null> {
-    timeoutMs ??= (await wallsServer()).provider === "fal" ? 30_000 : 100_000;
+    timeoutMs ??= (await wallsServer()).provider === "fal" ? 20_000 : 30_000;
     if (this.sam3Done !== undefined) return this.sam3Done;
     this.ensureSam3();
     if (!this.sam3Promise) return null;
